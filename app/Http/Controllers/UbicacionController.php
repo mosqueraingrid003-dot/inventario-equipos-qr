@@ -8,12 +8,71 @@ use Illuminate\Validation\Rule;
 
 class UbicacionController extends Controller
 {
-    public function index()
-    {
-        return view('ubicaciones.index', [
-            'ubicaciones' => Ubicacion::withCount('equipos')->orderBy('sede')->orderBy('nombre')->get(),
-        ]);
-    }
+   public function index()
+{
+    $ubicaciones = Ubicacion::withCount('equipos')
+        ->orderBy('sede')
+        ->orderBy('nombre')
+        ->get();
+
+    $porSede = $ubicaciones
+        ->groupBy(
+            fn ($ubicacion) =>
+                trim($ubicacion->sede ?? '') ?: 'Sin sede'
+        )
+        ->map(
+            fn ($grupo) => (int) $grupo->sum('equipos_count')
+        )
+        ->sortDesc();
+
+    $ubicacionesOrdenadas = $ubicaciones
+        ->sortByDesc('equipos_count')
+        ->values();
+
+    $totalEquipos = (int) $ubicaciones->sum('equipos_count');
+
+    $graficasUbicaciones = [
+        [
+            'id' => 'ubicaciones-grafica-sedes',
+            'titulo' => 'Equipos por sede',
+            'descripcion' => 'Distribución de los equipos con ubicación asignada.',
+            'tipo' => 'doughnut',
+            'etiquetas' => $porSede->keys()->values()->all(),
+            'cantidades' => $porSede->values()->all(),
+        ],
+        [
+            'id' => 'ubicaciones-grafica-detalle',
+            'titulo' => 'Equipos por ubicación',
+            'descripcion' => 'Cada ubicación se identifica por su sede y nombre.',
+            'tipo' => 'bar',
+            'etiquetas' => $ubicacionesOrdenadas
+                ->map(
+                    fn ($ubicacion) =>
+                        ($ubicacion->sede ?: 'Sin sede')
+                        . ' · '
+                        . $ubicacion->nombre
+                )
+                ->all(),
+            'cantidades' => $ubicacionesOrdenadas
+                ->pluck('equipos_count')
+                ->map(fn ($cantidad) => (int) $cantidad)
+                ->all(),
+        ],
+    ];
+
+    return view('ubicaciones.index', [
+        'ubicaciones' => $ubicaciones,
+        'totalUbicaciones' => $ubicaciones->count(),
+        'totalSedes' => $ubicaciones
+            ->pluck('sede')
+            ->map(fn ($sede) => trim($sede ?? ''))
+            ->filter(fn ($sede) => $sede !== '')
+            ->unique()
+            ->count(),
+        'totalEquipos' => $totalEquipos,
+        'graficasUbicaciones' => $graficasUbicaciones,
+    ]);
+}
 
     public function create()
     {

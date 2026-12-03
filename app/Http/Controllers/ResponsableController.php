@@ -9,11 +9,50 @@ use Illuminate\Validation\Rule;
 class ResponsableController extends Controller
 {
     public function index()
-    {
-        return view('responsables.index', [
-            'responsables' => Responsable::withCount('equipos')->orderBy('nombre_completo')->get(),
-        ]);
-    }
+{
+    $responsables = Responsable::withCount('equipos')
+        ->orderBy('nombre_completo')
+        ->get();
+
+    $totalResponsables = $responsables->count();
+
+    $totalActivos = $responsables
+        ->filter(fn ($responsable) => (bool) $responsable->activo)
+        ->count();
+
+    $totalInactivos = $totalResponsables - $totalActivos;
+
+    $equiposAsignados = (int) $responsables->sum('equipos_count');
+
+    $porDependencia = $responsables
+        ->groupBy(
+            fn ($responsable) =>
+                trim($responsable->dependencia ?? '') ?: 'Sin dependencia'
+        )
+        ->map(
+            fn ($grupo) => (int) $grupo->sum('equipos_count')
+        )
+        ->sortDesc();
+
+    $datosGraficas = [
+        'dependencias' => [
+            'etiquetas' => $porDependencia->keys()->values()->all(),
+            'cantidades' => $porDependencia->values()->all(),
+        ],
+        'estados' => [
+            'etiquetas' => ['Activos', 'Inactivos'],
+            'cantidades' => [$totalActivos, $totalInactivos],
+        ],
+    ];
+
+    return view('responsables.index', [
+        'responsables' => $responsables,
+        'totalResponsables' => $totalResponsables,
+        'totalActivos' => $totalActivos,
+        'equiposAsignados' => $equiposAsignados,
+        'datosGraficas' => $datosGraficas,
+    ]);
+}
 
     public function create()
     {

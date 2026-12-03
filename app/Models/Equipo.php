@@ -9,13 +9,22 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Equipo extends Model
 {
     public const ESTADOS = ['Activo', 'En mantenimiento', 'Dado de baja'];
-
+    public const PROPIEDADES = ['Propio', 'Alquilado'];
     protected $table = 'equipos';
 
     protected $fillable = [
-        'codigo_inventario', 'numero_serie', 'marca', 'modelo',
-        'tipo_equipo_id', 'ubicacion_id', 'responsable_id',
-        'fecha_adquisicion', 'estado', 'especificaciones', 'observaciones',
+        'codigo_inventario',
+        'numero_serie',
+        'marca',
+        'modelo',
+        'tipo_equipo_id',
+        'ubicacion_id',
+        'responsable_id',
+        'fecha_adquisicion',
+        'estado',
+        'propiedad',
+        'especificaciones',
+        'observaciones',
     ];
 
     protected $casts = ['fecha_adquisicion' => 'date'];

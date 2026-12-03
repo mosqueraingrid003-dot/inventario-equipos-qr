@@ -71,11 +71,47 @@
                 @endforeach
             </select>
         </div>
-        <div class="col-md-8">
-            <label class="form-label">Especificaciones</label>
-            <input type="text" name="especificaciones" class="form-control" placeholder="Ej. Core i5, 8 GB RAM, 256 GB SSD"
-                   value="{{ old('especificaciones', $equipo->especificaciones) }}">
+<div class="col-md-4">
+    <label class="form-label" for="propiedad">
+        Propiedad del equipo *
+    </label>
+
+    <select
+        id="propiedad"
+        name="propiedad"
+        class="form-select @error('propiedad') is-invalid @enderror"
+        required
+    >
+        <option value="">Seleccione...</option>
+
+        @foreach(\App\Models\Equipo::PROPIEDADES as $propiedad)
+            <option
+                value="{{ $propiedad }}"
+                @selected(old('propiedad', $equipo->propiedad) === $propiedad)
+            >
+                {{ $propiedad }}
+            </option>
+        @endforeach
+    </select>
+
+    @error('propiedad')
+        <div class="invalid-feedback">
+            {{ $message }}
         </div>
+    @enderror
+</div>
+
+<div class="col-md-4">
+    <label class="form-label">Especificaciones</label>
+
+    <input
+        type="text"
+        name="especificaciones"
+        class="form-control"
+        placeholder="Ej. Core i5, 8 GB RAM, 256 GB SSD"
+        value="{{ old('especificaciones', $equipo->especificaciones) }}"
+    >
+</div>
         <div class="col-12">
             <label class="form-label">Observaciones</label>
             <textarea name="observaciones" rows="3" class="form-control">{{ old('observaciones', $equipo->observaciones) }}</textarea>

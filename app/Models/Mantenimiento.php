@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Mantenimiento extends Model
 {
@@ -12,7 +13,14 @@ class Mantenimiento extends Model
     protected $table = 'mantenimientos';
 
     protected $fillable = [
-        'equipo_id', 'user_id', 'fecha', 'tipo', 'es_falla', 'descripcion', 'costo',
+        'equipo_id',
+        'user_id',
+        'fecha',
+        'tipo',
+        'es_falla',
+        'descripcion',
+        'costo',
+        'responsable_mantenimiento',
     ];
 
     protected $casts = [
@@ -29,5 +37,11 @@ class Mantenimiento extends Model
     public function tecnico(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    
+    public function comentarios(): HasMany
+    {
+        return $this->hasMany(ComentarioMantenimiento::class, 'mantenimiento_id');
     }
 }

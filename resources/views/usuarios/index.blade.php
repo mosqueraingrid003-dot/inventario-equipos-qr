@@ -20,7 +20,10 @@
                     <td>{!! $u->activo ? '<span class="badge bg-success">Sí</span>' : '<span class="badge bg-secondary">No</span>' !!}</td>
                     <td class="text-end text-nowrap">
                         <a href="{{ route('usuarios.edit', $u) }}" class="btn btn-sm btn-outline-secondary">Editar</a>
-                        @if($u->id !== auth()->id())
+                        @if(
+                            (string) $u->id !== (string) auth()->id()
+                            && strtolower(trim($u->email ?? '')) !== 'admin@inventario.test'
+                        )
                             <form method="POST" action="{{ route('usuarios.destroy', $u) }}" class="d-inline"
                                   onsubmit="return confirm('¿Eliminar este usuario?')">
                                 @csrf @method('DELETE')
